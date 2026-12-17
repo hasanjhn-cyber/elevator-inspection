@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بازدید میدانی آسانسور</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:"Vazirmatn";src:url("Vazirmatn-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("Vazirmatn-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("Vazirmatn-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --text:#1b2430; --muted:#667085; --line:#dfe4ea;
+  --brand:#1f3a5f; --brand-ink:#ffffff; --soft:#eaf0f8;
+  --red:#c0392b; --red-bg:#fde8e5; --amber:#9a6700; --amber-bg:#fff2cc; --green:#2f7d4f; --green-bg:#e3f3e9;
+  --shadow:0 1px 3px rgba(16,24,40,.10);
+  --font:"Vazirmatn","B Nazanin",Tahoma,"Segoe UI",system-ui,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141a; --surface:#18202a; --text:#e8edf3; --muted:#9aa7b6; --line:#2a3542;
+    --brand:#5b8fd6; --brand-ink:#0b1320; --soft:#1e2a39;
+    --red:#ff8d80; --red-bg:#3a1c19; --amber:#f2c14e; --amber-bg:#3a2e12; --green:#6cd49a; --green-bg:#16301f;
+    --shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#18202a; --text:#e8edf3; --muted:#9aa7b6; --line:#2a3542;
+  --brand:#5b8fd6; --brand-ink:#0b1320; --soft:#1e2a39;
+  --red:#ff8d80; --red-bg:#3a1c19; --amber:#f2c14e; --amber-bg:#3a2e12; --green:#6cd49a; --green-bg:#16301f;
+  --shadow:0 1px 3px rgba(0,0,0,.5);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.7;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+#app{max-width:680px;margin:0 auto;padding-bottom:90px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 14px 8px}
+.title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title h1{font-size:17px;margin:0;font-weight:700;line-height:1.4}
+.title small{color:var(--muted);font-size:12px;display:block;line-height:1.4}
+.ctx-label{font-size:12px;color:var(--muted);margin:8px 0 3px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+.chip.add{border-style:dashed;color:var(--muted)}
+.status{font-size:13px;background:var(--soft);border-radius:8px;padding:6px 10px;margin-top:2px}
+main{padding:12px 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.big{width:100%;font-size:17px;min-height:58px;border-radius:16px}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.fcard{display:flex;gap:10px;padding:10px;margin-bottom:10px;cursor:pointer}
+.fcard img{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}
+.fcard .b{min-width:0;flex:1}
+.fcard .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.fcard p{margin:4px 0 0;font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
+.pcard{padding:12px;margin-bottom:10px;cursor:pointer}
+.badge{display:inline-block;border-radius:999px;padding:0 9px;font-size:12px;font-weight:600;line-height:1.7}
+.badge.urgent{background:var(--red-bg);color:var(--red)}
+.badge.important{background:var(--amber-bg);color:var(--amber)}
+.badge.minor{background:var(--green-bg);color:var(--green)}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.sec-title{font-weight:700;margin:16px 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.sec-title.cur{color:var(--brand)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{display:flex;width:100%;max-width:680px}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;cursor:pointer;color:var(--muted);font-size:12px}
+nav.tabs button b{display:block;font-size:20px;line-height:1.2;font-weight:400}
+nav.tabs button.on{color:var(--brand);font-weight:700}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 11px}
+textarea{min-height:110px;resize:vertical;line-height:1.8}
+table.sum{width:100%;border-collapse:collapse;font-size:13px}
+table.sum th,table.sum td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+table.sum th{background:var(--soft)}
+table.sum td:first-child{text-align:right;font-weight:600}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
+.sheet{max-width:680px;margin:0 auto;padding:0 14px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet-head{position:sticky;top:0;background:var(--bg);z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px}
+.sheet-head h2{margin:0;font-size:17px}
+.photo{width:100%;max-height:44vh;object-fit:contain;background:#000;border-radius:12px;display:block}
+.sev{display:flex;gap:8px}
+.sev button{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 4px;cursor:pointer;font-weight:600}
+.sev button.on.urgent{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.sev button.on.important{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.sev button.on.minor{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.mic{width:68px;height:68px;border-radius:50%;border:0;background:var(--brand);color:var(--brand-ink);font-size:28px;cursor:pointer;flex:none;box-shadow:var(--shadow)}
+.mic.rec{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.5)}100%{box-shadow:0 0 0 18px rgba(192,57,43,0)}}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.warn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:8px 11px;font-size:13px;margin-bottom:10px}
+.err{background:var(--red-bg);color:var(--red);border-radius:10px;padding:8px 11px;font-size:13px;margin-top:8px}
+audio{width:100%;margin-top:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:#1b2430;color:#fff;padding:9px 16px;border-radius:12px;z-index:80;font-size:14px;max-width:90%;text-align:center}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--surface);border-radius:16px;padding:16px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto}
+.modal h3{margin:0 0 8px;font-size:16px}
+.modal pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;margin:0}
+.prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--brand);width:0}
+.link{color:var(--brand);text-decoration:underline;cursor:pointer}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12.5px;color:var(--muted);margin-top:4px}
+.specs b{color:var(--text);font-weight:600}
+.stepper{display:flex;gap:8px;align-items:center}
+.stepper input{text-align:center;max-width:90px}
+
+/* ---- PDF pages (always light, literal colors) ---- */
+#pdfHost{position:absolute;top:0;left:-12000px;width:794px}
+.pg{width:794px;height:1123px;background:#fff;color:#1b2430;font-family:var(--font);display:flex;flex-direction:column;direction:rtl;padding:34px 38px 26px;font-size:13px;line-height:1.75;overflow:hidden}
+.pg-head{display:flex;justify-content:space-between;font-size:11px;color:#667085;border-bottom:1.5px solid #1f3a5f;padding-bottom:6px;margin-bottom:12px}
+.pg-body{flex:1;overflow:hidden}
+.pg-foot{font-size:11px;color:#667085;text-align:center;border-top:1px solid #dfe4ea;padding-top:6px;margin-top:8px}
+.pg h1{font-size:25px;margin:6px 0 4px;color:#1f3a5f}
+.pg h2{font-size:16px;margin:4px 0 8px;color:#fff;background:#1f3a5f;padding:3px 12px;border-radius:6px}
+.pg h3{font-size:14px;margin:10px 0 6px;color:#1f3a5f;border-right:4px solid #1f3a5f;padding-right:8px}
+.pg .meta{border-collapse:collapse;width:100%;margin-bottom:10px}
+.pg .meta td{padding:3px 8px;border:1px solid #dfe4ea;font-size:12.5px}
+.pg .meta td.k{background:#eaf0f8;font-weight:700;width:120px}
+.pg table.sum{border-collapse:collapse;width:100%;font-size:12.5px}
+.pg table.sum th{background:#eaf0f8}
+.pg table.sum th,.pg table.sum td{border:1px solid #cfd6df;padding:3px 6px;text-align:center}
+.pg table.sum td:first-child{text-align:right;font-weight:600}
+.pc{display:flex;gap:12px;border:1px solid #dfe4ea;border-radius:10px;padding:8px;margin-bottom:9px;min-height:252px}
+.pc .ph{width:310px;height:236px;flex:none;border-radius:6px;overflow:hidden;background:#f1f3f6}
+.pc .ph img{width:310px;height:236px;display:block}
+.pc .tx{flex:1;min-width:0}
+.pc .hd{font-weight:700;font-size:13.5px;margin-bottom:2px}
+.pc .sm{font-size:11.5px;color:#667085}
+.pc .body{margin-top:6px;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.pb{display:inline-block;border-radius:999px;padding:0 10px;font-size:11.5px;font-weight:700}
+.pb.urgent{background:#fde8e5;color:#c0392b}.pb.important{background:#fff2cc;color:#9a6700}.pb.minor{background:#e3f3e9;color:#2f7d4f}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="title">
+      <div class="row" style="gap:6px"><button class="btn sm" id="backBtn" style="display:none" aria-label="بازگشت">›</button>
+        <div><h1 id="hTitle">بازدید میدانی آسانسور</h1><small id="projLine"></small></div></div>
+      <button class="btn sm" id="themeBtn" aria-label="تغییر تم">◐</button>
+    </div>
+    <div id="ctxBox">
+      <div class="ctx-label">آسانسور</div>
+      <div class="chips" id="elevChips"></div>
+      <div class="ctx-label">محل در حال بازدید</div>
+      <div class="chips" id="secChips"></div>
+      <div class="status" id="status"></div>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabs" id="tabs"><div class="in">
+  <button data-tab="visit"><b>📷</b>بازدید</button>
+  <button data-tab="elevs"><b>🛗</b>آسانسورها</button>
+  <button data-tab="report"><b>📄</b>گزارش</button>
+  <button data-tab="settings"><b>⚙️</b>تنظیمات</button>
+</div></nav>
+<div id="pdfHost" aria-hidden="true"></div>
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="galInput" accept="image/*" hidden>
+<input type="file" id="audInput" accept="audio/*" capture hidden>
+<input type="file" id="restoreInput" accept="application/json,.json" hidden>
+
+<script src="html2canvas.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+const PD='۰۱۲۳۴۵۶۷۸۹';
+const fa=s=>String(s).replace(/\d/g,d=>PD[+d]);
+const $=(s,r=document)=>r.querySelector(s);
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(v==null||v===false) continue;
+    if(k==='class') e.className=v;
+    else if(k==='text') e.textContent=v;
+    else if(k==='style') e.style.cssText=v;
+    else if(k==='value') e.value=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else if(v===true) e.setAttribute(k,'');
+    else e.setAttribute(k,v);
+  }
+  for(const c of kids.flat(Infinity)){ if(c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(String(c))); }
+  return e;
+}
+const SEV={urgent:'فوری',important:'مهم',minor:'اصلاحی'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtDateTime=ts=>new Date(ts).toLocaleString('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+const fmtDate=ts=>new Date(ts).toLocaleDateString('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'});
+const fmtDur=ms=>{const s=Math.round(ms/1000);return fa(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))};
+const asciiDate=()=>new Date().toISOString().slice(0,10);
+
+/* ---------- state ---------- */
+const DEFAULT_SECS=['موتورخانه','تابلو فرمان و درایو','بالای چاه (اورهد)','چاه','روی کابین','داخل کابین','درب کابین','درب طبقات','چاهک','گاورنر و بافر','سیم‌بکسل و زنجیر جبران','سایر'];
+const SPEC_FIELDS=[
+  {k:'use',label:'کاربری',opts:['مسافربر','باری','تخت‌بر (بیمارستانی)','خدماتی','کثیف‌بر','پانوراما']},
+  {k:'drive',label:'نوع محرک',opts:['کششی گیرلس','کششی گیربکسی','هیدرولیک']},
+  {k:'room',label:'موتورخانه (MR / MRL)',opts:['MR (دارای موتورخانه)','MRL (بدون موتورخانه)']},
+  {k:'stops',label:'تعداد توقف',type:'number'},
+  {k:'speed',label:'سرعت (متر بر ثانیه)',ph:'مثلاً 1'},
+  {k:'cap',label:'ظرفیت',ph:'مثلاً 450 کیلوگرم / 6 نفر'},
+  {k:'door',label:'نوع درب',opts:['اتوماتیک دولته وسط‌باز','اتوماتیک تلسکوپی','نیمه‌اتوماتیک لولایی','دستی لولایی','کشویی دستی']},
+  {k:'susp',label:'آویز',opts:['سیم‌بکسل','تسمه']},
+  {k:'brand',label:'سازنده / برند'},
+  {k:'ctrl',label:'کنترلر / درایو'},
+  {k:'year',label:'سال نصب / بهره‌برداری'},
+  {k:'serial',label:'پلاک / شماره سریال'},
+  {k:'other',label:'سایر مشخصات',type:'area'}
+];
+let projects=[]; let P=null; let findings=[]; let tab='visit'; let db=null; let dbWarn=false;
+const urlCache=new Map();
+const blobUrl=b=>{ if(!b) return ''; if(!urlCache.has(b)) urlCache.set(b,URL.createObjectURL(b)); return urlCache.get(b); };
+const elevName=id=>P?.elevators.find(e=>e.id===id)?.name||'—';
+
+/* ---------- storage ---------- */
+function openDB(){ return new Promise(res=>{ try{
+  const r=indexedDB.open('elev-inspect-v2',1);
+  r.onupgradeneeded=()=>{ r.result.createObjectStore('projects',{keyPath:'id'}); const f=r.result.createObjectStore('findings',{keyPath:'id'}); f.createIndex('pid','pid'); };
+  r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null);
+}catch(e){ res(null);} }); }
+const rq=r=>new Promise((ok,no)=>{ r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); });
+async function dbPut(store,val){ if(!db) return true; try{ await rq(db.transaction(store,'readwrite').objectStore(store).put(val)); return true; }catch(e){ toast('ذخیره‌سازی در حافظه مرورگر ناموفق بود'); return false; } }
+async function dbDel(store,key){ if(!db) return; try{ await rq(db.transaction(store,'readwrite').objectStore(store).delete(key)); }catch(e){} }
+async function dbAll(store){ if(!db) return []; try{ return await rq(db.transaction(store,'readonly').objectStore(store).getAll()); }catch(e){ return []; } }
+async function dbFindings(pid){ if(!db) return []; try{ return await rq(db.transaction('findings','readonly').objectStore('findings').index('pid').getAll(pid)); }catch(e){ return []; } }
+async function dbCount(pid){ if(!db) return 0; try{ return await rq(db.transaction('findings','readonly').objectStore('findings').index('pid').count(pid)); }catch(e){ return 0; } }
+const saveP=()=>dbPut('projects',P);
+
+/* ---------- UI utilities ---------- */
+let toastT;
+function toast(t){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const e=h('div',{class:'toast',text:t}); document.body.append(e); clearTimeout(toastT); toastT=setTimeout(()=>e.remove(),3600); }
+function dialog(title,bodyNodes,buttons){
+  return new Promise(res=>{
+    const close=v=>{ m.remove(); res(v); };
+    const m=h('div',{class:'modal'},h('div',{class:'box'},h('h3',{text:title}),bodyNodes,
+      h('div',{class:'row',style:'margin-top:14px'},buttons.map(b=>h('button',{class:'btn grow '+(b.cls||''),text:b.label,onclick:()=>close(b.value)})))));
+    document.body.append(m);
+  });
+}
+const confirmBox=(t,msg,okLabel='تأیید')=>dialog(t,h('p',{text:msg,style:'margin:0'}),[{label:'انصراف',value:false},{label:okLabel,value:true,cls:'danger'}]);
+async function askText(title){ const inp=h('input',{type:'text'}); const r=await dialog(title,inp,[{label:'انصراف',value:false},{label:'افزودن',value:true,cls:'primary'}]); return r?inp.value.trim():''; }
+
+/* ---------- images ---------- */
+function loadImg(blob){ return new Promise((ok,no)=>{ const u=URL.createObjectURL(blob); const i=new Image(); i.onload=()=>{ URL.revokeObjectURL(u); ok(i); }; i.onerror=()=>{ URL.revokeObjectURL(u); no(new Error('img')); }; i.src=u; }); }
+async function compress(file,max=1400,q=0.8){
+  const img=await loadImg(file); const w0=img.naturalWidth,h0=img.naturalHeight; const s=Math.min(1,max/Math.max(w0,h0));
+  const c=document.createElement('canvas'); c.width=Math.round(w0*s); c.height=Math.round(h0*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q)); return {blob,w:c.width,h:c.height};
+}
+async function fitDataURL(blob,W,H){
+  const img=await loadImg(blob); const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  x.fillStyle='#f1f3f6'; x.fillRect(0,0,W,H); const s=Math.min(W/img.naturalWidth,H/img.naturalHeight);
+  const w=img.naturalWidth*s,hh=img.naturalHeight*s; x.drawImage(img,(W-w)/2,(H-hh)/2,w,hh); return c.toDataURL('image/jpeg',0.86);
+}
+const blobToB64=b=>new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(b); });
+async function b64ToBlob(d){ const r=await fetch(d); return r.blob(); }
+function audioDuration(blob){ return new Promise(res=>{ try{ const a=new Audio(); const u=URL.createObjectURL(blob); const done=v=>{ URL.revokeObjectURL(u); res(v); }; a.preload='metadata'; a.onloadedmetadata=()=>done(isFinite(a.duration)?Math.round(a.duration*1000):0); a.onerror=()=>done(0); setTimeout(()=>done(0),2500); a.src=u; }catch(e){ res(0); } }); }
+
+/* ---------- ordering / numbering (location decides order) ---------- */
+function secIdx(s){ const i=P.sections.indexOf(s); return i<0?999:i; }
+function ordered(elevId){ return findings.filter(f=>f.elev===elevId).sort((a,b)=>secIdx(a.sec)-secIdx(b.sec)||a.ts-b.ts); }
+function numberMap(){ const m=new Map(); P.elevators.forEach(e=>ordered(e.id).forEach((f,i)=>m.set(f.id,i+1))); return m; }
+function groupBySection(list){ const g=[]; list.forEach(f=>{ let x=g.find(y=>y.sec===f.sec); if(!x){ x={sec:f.sec,items:[]}; g.push(x); } x.items.push(f); }); return g; }
+
+/* ---------- routing / header ---------- */
+let route='home';
+function renderHeader(){
+  const inP=route==='project';
+  $('#backBtn').style.display=inP?'':'none';
+  $('#hTitle').textContent=inP?P.name:'بازدید میدانی آسانسور';
+  $('#projLine').textContent=inP?[P.address,P.date].filter(Boolean).join(' — '):'پروژه‌های بازدید';
+  $('#tabs').style.display=inP?'':'none';
+  const showCtx=inP&&tab==='visit'; $('#ctxBox').style.display=showCtx?'':'none';
+  if(inP){
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    if(showCtx){
+      const ec=$('#elevChips'); ec.replaceChildren(...P.elevators.map(e=>h('button',{class:'chip'+(e.id===P.ctx.elev?' on':''),text:e.name,onclick:()=>{P.ctx.elev=e.id;saveP();renderAll();}})));
+      const sc=$('#secChips'); sc.replaceChildren(...P.sections.map(s=>h('button',{class:'chip'+(s===P.ctx.sec?' on':''),text:s,onclick:()=>{P.ctx.sec=s;saveP();renderAll();}})),
+        h('button',{class:'chip add',text:'+ محل',onclick:async()=>{const n=await askText('نام محل جدید'); if(n&&!P.sections.includes(n)){P.sections.push(n); P.ctx.sec=n; await saveP(); renderAll();}}}));
+      const n=findings.filter(f=>f.elev===P.ctx.elev&&f.sec===P.ctx.sec).length;
+      $('#status').textContent='در حال بازدید: '+elevName(P.ctx.elev)+' ‹ '+P.ctx.sec+' — '+fa(n)+' مورد ثبت‌شده در این محل';
+    }
+  }
+}
+function renderAll(){ renderHeader(); const main=$('#main'); main.replaceChildren();
+  if(route==='home') renderHome(main); else ({visit:renderVisit,elevs:renderElevs,report:renderReport,settings:renderSettings})[tab](main); }
+
+/* ---------- home: projects ---------- */
+async function renderHome(main){
+  if(dbWarn) main.append(h('div',{class:'warn',text:'ذخیره‌سازی دائمی در این مرورگر فعال نیست؛ اطلاعات فقط تا بستن صفحه می‌ماند.'}));
+  main.append(h('button',{class:'btn primary big',onclick:newProject},'＋ پروژه جدید'));
+  main.append(h('div',{class:'row',style:'justify-content:center;margin:8px 0'},h('span',{class:'link',text:'بازیابی از فایل پشتیبان',onclick:()=>$('#restoreInput').click()})));
+  if(!projects.length){ main.append(h('div',{class:'empty',text:'هنوز پروژه‌ای ندارید. با «پروژه جدید» شروع کنید.'})); return; }
+  main.append(h('div',{class:'sec-title',text:'پروژه‌ها'}));
+  const list=projects.slice().sort((a,b)=>b.createdAt-a.createdAt);
+  for(const p of list){
+    const cnt=await dbCount(p.id);
+    main.append(h('div',{class:'card pcard',onclick:()=>openProject(p.id)},
+      h('div',{class:'row'},h('b',{class:'grow',text:p.name}),h('span',{class:'badge minor',text:fa(p.elevators.length)+' آسانسور'})),
+      h('div',{class:'hint',text:[p.address,p.date].filter(Boolean).join(' — ')}),
+      h('div',{class:'hint',text:fa(cnt)+' مورد ثبت‌شده'+(p.inspector?' — '+p.inspector:'')})));
+  }
+}
+function newProject(){
+  const name=h('input',{type:'text',placeholder:'مثلاً مجموعه نانوفناوران دارویی الوند'}); const addr=h('input',{type:'text',placeholder:'آدرس'});
+  const date=h('input',{type:'text',value:fmtDate(Date.now())}); const insp=h('input',{type:'text',placeholder:'نام بازدیدکننده'});
+  const cnt=h('input',{type:'number',min:'1',max:'40',value:'1',inputmode:'numeric'});
+  const ov=h('div',{class:'overlay'},h('div',{class:'sheet'},
+    h('div',{class:'sheet-head'},h('h2',{text:'تعریف پروژه جدید'}),h('button',{class:'btn sm',text:'✕',onclick:()=>ov.remove()})),
+    h('label',{class:'f',text:'نام ساختمان / پروژه'}),name,h('label',{class:'f',text:'آدرس'}),addr,
+    h('label',{class:'f',text:'تاریخ بازدید'}),date,h('label',{class:'f',text:'نام بازدیدکننده'}),insp,
+    h('label',{class:'f',text:'تعداد آسانسور'}),
+    h('div',{class:'stepper'},h('button',{class:'btn',text:'−',onclick:()=>{cnt.value=Math.max(1,(+cnt.value||1)-1);}}),cnt,h('button',{class:'btn',text:'+',onclick:()=>{cnt.value=Math.min(40,(+cnt.value||1)+1);}})),
+    h('p',{class:'hint',text:'پس از ساخت پروژه، مشخصات هر آسانسور (توقف، MR/MRL، سرعت، نوع درب و ...) را ثبت می‌کنید.'}),
+    h('button',{class:'btn primary big',style:'margin-top:14px',text:'ایجاد پروژه',onclick:async()=>{
+      if(!name.value.trim()){ toast('نام ساختمان را وارد کنید'); return; }
+      const n=Math.min(40,Math.max(1,parseInt(cnt.value)||1));
+      const p={id:uid(),name:name.value.trim(),address:addr.value.trim(),date:date.value.trim(),inspector:insp.value.trim(),createdAt:Date.now(),
+        elevators:Array.from({length:n},(_,i)=>({id:'e'+uid()+i,name:'آسانسور '+fa(i+1),spec:{}})),sections:DEFAULT_SECS.slice(),ctx:{elev:'',sec:DEFAULT_SECS[0]}};
+      p.ctx.elev=p.elevators[0].id; await dbPut('projects',p); projects.push(p); ov.remove(); await openProject(p.id,'elevs'); toast('پروژه ساخته شد؛ مشخصات آسانسورها را تکمیل کنید');
+    }})));
+  document.body.append(ov);
+}
+async function openProject(id,t){
+  P=projects.find(p=>p.id===id); findings=await dbFindings(id); route='project'; tab=t||'visit'; window.scrollTo(0,0); renderAll();
+}
+
+/* ---------- visit tab ---------- */
+function findingCard(f,nm,showElev){
+  return h('div',{class:'card fcard',onclick:()=>openSheet(f)},
+    h('img',{src:blobUrl(f.photo),alt:'عکس مورد '+fa(nm.get(f.id)||'')}),
+    h('div',{class:'b'},
+      h('div',{class:'h'},h('b',{style:'color:var(--text)',text:'#'+fa(nm.get(f.id)||'')}),h('span',{class:'badge '+f.sev,text:SEV[f.sev]}),
+        showElev?h('span',{text:elevName(f.elev)+' ‹ '+f.sec}):null,f.audio?h('span',{text:'🎙 '+fmtDur(f.audioMs||0)}):null),
+      h('p',{text:f.text||'(بدون متن)',style:f.text?'':'color:var(--muted)'}),
+      h('div',{class:'h',style:'margin-top:3px',text:fmtDateTime(f.ts)})));
+}
+function renderVisit(main){
+  const nm=numberMap();
+  if(dbWarn) main.append(h('div',{class:'warn',text:'ذخیره‌سازی دائمی فعال نیست؛ پیش از خروج خروجی بگیرید.'}));
+  main.append(h('button',{class:'btn primary big',onclick:()=>$('#camInput').click()},'📷 عکس از مشکل بگیر'),
+    h('div',{class:'row',style:'margin:8px 0 4px;justify-content:center'},h('span',{class:'link',text:'انتخاب عکس از گالری',onclick:()=>$('#galInput').click()})));
+  const groups=groupBySection(ordered(P.ctx.elev));
+  if(!groups.length){ main.append(h('div',{class:'empty',text:'برای '+elevName(P.ctx.elev)+' هنوز موردی ثبت نشده است. محل را انتخاب کنید و عکس بگیرید.'})); return; }
+  main.append(h('p',{class:'hint',text:'موارد بر اساس محل مرتب می‌شوند؛ مورد جدیدِ هر محل به ادامه همان محل اضافه می‌شود.'}));
+  groups.forEach(g=>{
+    main.append(h('div',{class:'sec-title'+(g.sec===P.ctx.sec?' cur':'')},h('span',{text:g.sec+' ('+fa(g.items.length)+')'})));
+    g.items.forEach(f=>main.append(findingCard(f,nm,false)));
+  });
+}
+
+/* ---------- elevators tab (specs) ---------- */
+function specSummary(e){ const s=e.spec||{}; const pairs=[['کاربری',s.use],['موتورخانه',s.room&&s.room.split(' ')[0]],['توقف',s.stops],['سرعت',s.speed],['درب',s.door],['ظرفیت',s.cap]].filter(x=>x[1]); return pairs; }
+function renderElevs(main){
+  main.append(h('p',{class:'hint',text:'مشخصات اولیه هر آسانسور را ثبت کنید (در ابتدای گزارش چاپ می‌شود).'}));
+  P.elevators.forEach(e=>{
+    const sp=specSummary(e); const n=findings.filter(f=>f.elev===e.id).length;
+    main.append(h('div',{class:'card pcard',onclick:()=>openSpec(e)},
+      h('div',{class:'row'},h('b',{class:'grow',text:e.name}),h('span',{class:'badge '+(sp.length?'minor':'important'),text:sp.length?'مشخصات ثبت شد':'مشخصات خالی'}),h('span',{class:'hint',style:'margin:0',text:fa(n)+' مورد'})),
+      sp.length?h('div',{class:'specs'},sp.map(([k,v])=>h('div',{},k+': ',h('b',{text:String(v)})))):h('div',{class:'hint',text:'برای ثبت مشخصات لمس کنید'})));
+  });
+  main.append(h('button',{class:'btn',style:'width:100%;margin-top:4px',text:'＋ افزودن آسانسور',onclick:async()=>{ const n=await askText('نام آسانسور'); if(n){ const e={id:'e'+uid(),name:n,spec:{}}; P.elevators.push(e); await saveP(); renderAll(); openSpec(e); } }}));
+}
+function openSpec(e){
+  const nameI=h('input',{type:'text',value:e.name}); const inputs={};
+  const dl=[]; const fields=SPEC_FIELDS.map(fd=>{
+    let el;
+    if(fd.type==='area'){ el=h('textarea',{style:'min-height:80px'}); el.value=e.spec[fd.k]||''; }
+    else if(fd.opts){ const id='dl_'+fd.k; dl.push(h('datalist',{id},fd.opts.map(o=>h('option',{value:o})))); el=h('input',{type:'text',list:id,value:e.spec[fd.k]||'',placeholder:'انتخاب یا تایپ'}); }
+    else el=h('input',{type:fd.type==='number'?'number':'text',inputmode:fd.type==='number'?'numeric':null,value:e.spec[fd.k]||'',placeholder:fd.ph||''});
+    inputs[fd.k]=el; return [h('label',{class:'f',text:fd.label}),el];
+  });
+  const ov=h('div',{class:'overlay'},h('div',{class:'sheet'},
+    h('div',{class:'sheet-head'},h('h2',{text:'مشخصات '+e.name}),h('button',{class:'btn sm',text:'✕',onclick:()=>ov.remove()})),
+    h('label',{class:'f',text:'نام / شناسه آسانسور'}),nameI,fields,dl,
+    h('div',{class:'row',style:'margin-top:16px'},
+      h('button',{class:'btn primary grow',text:'ذخیره',onclick:async()=>{ e.name=nameI.value.trim()||e.name; SPEC_FIELDS.forEach(fd=>{ e.spec[fd.k]=inputs[fd.k].value.trim(); }); await saveP(); ov.remove(); renderAll(); toast('ذخیره شد'); }}),
+      h('button',{class:'btn danger',text:'حذف',onclick:async()=>{ if(findings.some(f=>f.elev===e.id)){ toast('برای این آسانسور مورد ثبت شده است؛ حذف نمی‌شود'); return; } if(P.elevators.length<2){ toast('حداقل یک آسانسور لازم است'); return; } if(await confirmBox('حذف آسانسور','«'+e.name+'» حذف شود؟','حذف')){ P.elevators=P.elevators.filter(x=>x.id!==e.id); if(P.ctx.elev===e.id) P.ctx.elev=P.elevators[0].id; await saveP(); ov.remove(); renderAll(); } }}))));
+  document.body.append(ov);
+}
+
+/* ---------- report tab ---------- */
+function counts(){ return P.elevators.map(e=>{ const l=findings.filter(f=>f.elev===e.id); return {e,total:l.length,urgent:l.filter(f=>f.sev==='urgent').length,important:l.filter(f=>f.sev==='important').length,minor:l.filter(f=>f.sev==='minor').length}; }); }
+function renderReport(main){
+  const c=counts(); const all=findings.length;
+  main.append(h('div',{class:'card',style:'padding:12px'},
+    h('div',{class:'row'},h('b',{text:'خلاصه بازدید'}),h('span',{class:'grow'}),h('span',{style:'color:var(--muted)',text:fa(all)+' مورد'})),
+    h('table',{class:'sum',style:'margin-top:8px'},h('tr',{},['آسانسور','کل','فوری','مهم','اصلاحی'].map(t=>h('th',{text:t}))),
+      c.map(r=>h('tr',{},h('td',{text:r.e.name}),h('td',{text:fa(r.total)}),h('td',{text:fa(r.urgent)}),h('td',{text:fa(r.important)}),h('td',{text:fa(r.minor)}))))));
+  const prog=h('div',{class:'prog',style:'display:none'},h('i')); const pt=h('div',{class:'hint',text:''});
+  const btnPdf=h('button',{class:'btn primary big',onclick:async()=>{ if(!all){toast('هنوز موردی ثبت نشده است');return;} btnPdf.disabled=true; prog.style.display=''; try{ await exportPDF((i,n,msg)=>{prog.firstChild.style.width=Math.round(i/n*100)+'%'; pt.textContent=msg;}); }catch(err){ console.error(err); toast('ساخت PDF ناموفق بود: '+(err&&err.message||err)); } btnPdf.disabled=false; prog.style.display='none'; pt.textContent=''; }},'⬇️ خروجی PDF گزارش');
+  main.append(h('div',{style:'margin-top:12px'},btnPdf,prog,pt));
+  main.append(h('div',{class:'row wrap',style:'margin-top:8px'},
+    h('button',{class:'btn grow',onclick:()=>exportJSON(false)},'خروجی متنی (JSON)'),
+    h('button',{class:'btn grow',onclick:()=>exportJSON(true)},'پشتیبان کامل')));
+  main.append(h('p',{class:'hint',text:'برای بررسی توسط Claude، فایل PDF (و در صورت نیاز فایل متنی) را در گفتگو بارگذاری کنید.'}));
+  const nm=numberMap();
+  P.elevators.forEach(e=>{ const l=ordered(e.id); if(!l.length) return;
+    main.append(h('div',{class:'sec-title',text:e.name+' ('+fa(l.length)+')'}));
+    groupBySection(l).forEach(g=>{ main.append(h('div',{class:'hint',style:'font-weight:700;color:var(--brand)',text:'◂ '+g.sec})); g.items.forEach(f=>main.append(findingCard(f,nm,false))); });
+  });
+}
+
+/* ---------- settings tab ---------- */
+function renderSettings(main){
+  const mk=(label,key,ph)=>[h('label',{class:'f',text:label}),h('input',{type:'text',value:P[key]||'',placeholder:ph||'',oninput:e=>{P[key]=e.target.value;saveP();$('#hTitle').textContent=P.name;}})];
+  main.append(h('div',{class:'card',style:'padding:12px'},h('b',{text:'مشخصات پروژه (در PDF چاپ می‌شود)'}),mk('نام ساختمان / پروژه','name'),mk('آدرس','address'),mk('تاریخ بازدید','date'),mk('نام بازدیدکننده','inspector')));
+  const secBox=h('div',{class:'card',style:'padding:12px;margin-top:12px'},h('b',{text:'محل‌ها و ترتیب آن‌ها در خروجی'}),h('p',{class:'hint',text:'ترتیب این فهرست، ترتیب بخش‌ها در گزارش PDF است.'}));
+  P.sections.forEach((s,i)=>secBox.append(h('div',{class:'row',style:'padding:4px 0;border-top:1px solid var(--line)'},
+    h('span',{class:'grow',text:s}),
+    h('button',{class:'btn sm',text:'▲',disabled:i===0,onclick:async()=>{ [P.sections[i-1],P.sections[i]]=[P.sections[i],P.sections[i-1]]; await saveP(); renderAll(); }}),
+    h('button',{class:'btn sm',text:'▼',disabled:i===P.sections.length-1,onclick:async()=>{ [P.sections[i+1],P.sections[i]]=[P.sections[i],P.sections[i+1]]; await saveP(); renderAll(); }}),
+    h('button',{class:'btn sm danger',text:'✕',onclick:async()=>{ if(findings.some(f=>f.sec===s)){ toast('برای این محل مورد ثبت شده است؛ حذف نمی‌شود'); return; } if(P.sections.length<2) return; P.sections.splice(i,1); if(P.ctx.sec===s) P.ctx.sec=P.sections[0]; await saveP(); renderAll(); }}))));
+  secBox.append(h('button',{class:'btn',style:'width:100%;margin-top:8px',text:'＋ افزودن محل',onclick:async()=>{ const n=await askText('نام محل جدید'); if(n&&!P.sections.includes(n)){ P.sections.push(n); await saveP(); renderAll(); } }}));
+  main.append(secBox);
+  main.append(h('div',{class:'card',style:'padding:12px;margin-top:12px'},h('b',{text:'عیب‌یابی میکروفون'}),h('p',{class:'hint',text:'اگر ضبط ویس کار نمی‌کند، این تست دلیل را نشان می‌دهد.'}),h('button',{class:'btn',text:'🔧 تست میکروفن',onclick:micDiag})));
+  main.append(h('div',{class:'card',style:'padding:12px;margin-top:12px'},h('b',{text:'حذف پروژه'}),h('p',{class:'hint',text:'پروژه با همه عکس‌ها و ویس‌هایش حذف می‌شود. پیش از آن پشتیبان بگیرید.'}),
+    h('button',{class:'btn danger',text:'حذف این پروژه',onclick:async()=>{ if(await confirmBox('حذف پروژه','«'+P.name+'» و همه موارد آن حذف شود؟','حذف')){ for(const f of findings) await dbDel('findings',f.id); await dbDel('projects',P.id); projects=projects.filter(p=>p.id!==P.id); P=null; findings=[]; route='home'; renderAll(); toast('پروژه حذف شد'); } }})));
+  main.append(h('p',{class:'hint',style:'text-align:center',text:'داده‌ها فقط روی همین دستگاه و همین مرورگر ذخیره می‌شود.'}));
+}
+async function micDiag(){
+  const L=[]; const add=(k,v)=>L.push(k+': '+v);
+  add('secure context',window.isSecureContext); let fr=true; try{ fr=window.top!==window; }catch(e){} add('inside iframe',fr);
+  add('mediaDevices',!!navigator.mediaDevices); add('MediaRecorder',!!window.MediaRecorder);
+  add('SpeechRecognition',!!(window.SpeechRecognition||window.webkitSpeechRecognition));
+  try{ const pp=document.permissionsPolicy||document.featurePolicy; add('policy allows microphone',pp?pp.allowsFeature('microphone'):'unknown'); }catch(e){ add('policy','n/a'); }
+  try{ const r=await navigator.permissions.query({name:'microphone'}); add('permission state',r.state); }catch(e){ add('permission state','n/a'); }
+  add('Claude dictation',dictation?'available':'not available');
+  try{ const s=await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t=>t.stop()); add('getUserMedia','OK'); }
+  catch(e){ add('getUserMedia',(e&&e.name)+' — '+(e&&e.message||'')); }
+  add('browser',navigator.userAgent.slice(0,110));
+  await dialog('نتیجه تست میکروفن',h('div',{},h('pre',{text:L.join('\n')}),h('p',{class:'hint',text:'اگر getUserMedia خطا داد، از «ضبط با ضبط‌کننده گوشی» و املای صفحه‌کلید استفاده کنید.'})),[{label:'بستن',value:true,cls:'primary'}]);
+}
+
+/* ---------- finding sheet (photo + voice + text) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let micBlocked=false; try{ const pp=document.permissionsPolicy||document.featurePolicy; if(pp&&pp.allowsFeature&&!pp.allowsFeature('microphone')) micBlocked=true; }catch(e){}
+let dictation=null;
+if(window.claude&&claude.use){ claude.use('dictation').then(d=>{dictation=d;}).catch(()=>{}); }
+function micErr(e){
+  const n=e&&e.name||'';
+  if(n==='NotAllowedError'||n==='SecurityError') return 'مرورگر اجازه میکروفون به این صفحه نداد ('+n+'). معمولاً وقتی برنامه داخل Claude باز است رخ می‌دهد. از «ضبط با ضبط‌کننده گوشی» استفاده کنید.';
+  if(n==='NotFoundError') return 'میکروفونی پیدا نشد.';
+  if(n==='NotReadableError') return 'میکروفون در اختیار برنامه دیگری است.';
+  return 'ضبط در برنامه ممکن نشد ('+(n||'خطای نامشخص')+'). از ضبط‌کننده گوشی استفاده کنید.';
+}
+function openSheet(existing,fresh){
+  const f=existing?Object.assign({},existing):fresh; const isNew=!existing;
+  const st={recording:false,mr:null,stream:null,chunks:[],t0:0,sr:null,base:'',fin:'',intr:'',timer:null,newAudio:null,newAudioMs:0,newAudioType:'',removeAudio:false,dictOn:false,offs:[],srStarts:[]};
+  const curAudio=f.audio||null;
+  const img=h('img',{class:'photo',src:blobUrl(f.photo),alt:'عکس مشکل'});
+  const selE=h('select',{},P.elevators.map(e=>h('option',{value:e.id,text:e.name,selected:e.id===f.elev})));
+  const selS=h('select',{},P.sections.map(s=>h('option',{value:s,text:s,selected:s===f.sec})));
+  const sevBox=h('div',{class:'sev'}); const sevBtns={};
+  Object.keys(SEV).forEach(k=>{ sevBtns[k]=h('button',{type:'button',class:k+(f.sev===k?' on':''),text:SEV[k],onclick:()=>{f.sev=k;Object.entries(sevBtns).forEach(([kk,b])=>b.classList.toggle('on',kk===k));}}); sevBox.append(sevBtns[k]); });
+  const ta=h('textarea',{placeholder:'توضیح مشکل…'}); ta.value=f.text||'';
+  const micBtn=h('button',{class:'mic',type:'button','aria-label':'ضبط ویس',text:'🎙'});
+  const timer=h('div',{style:'font-weight:700;font-size:18px',text:''}); const info=h('div',{class:'hint',text:'دکمه بالا همزمان صدا را ذخیره می‌کند و به متن تبدیل می‌کند.'});
+  const errBox=h('div',{class:'err',style:'display:none'}); const audioWrap=h('div');
+  const showErr=t=>{ errBox.textContent=t; errBox.style.display=t?'':'none'; };
+  function drawAudio(){
+    audioWrap.replaceChildren();
+    const a=st.newAudio||(st.removeAudio?null:curAudio);
+    if(a) audioWrap.append(h('audio',{controls:true,src:blobUrl(a)}),h('button',{class:'btn sm',type:'button',style:'margin-top:8px',text:'حذف ویس',onclick:()=>{st.newAudio=null;st.removeAudio=true;drawAudio();}}));
+  }
+  drawAudio();
+  function setText(){ ta.value=(st.base+(st.base&&(st.fin||st.intr)?' ':'')+st.fin+(st.fin&&st.intr?' ':'')+st.intr).trim(); }
+  function srErr(c){
+    if(c==='not-allowed'||c==='service-not-allowed') return 'مرورگر اجازه تشخیص گفتار را به این صفحه نداد ('+c+'). اگر برنامه داخل Claude باز است همین دلیل است؛ لینک را مستقیم در Chrome گوشی باز کنید یا از میکروفون صفحه‌کلید استفاده کنید.';
+    if(c==='network') return 'تبدیل گفتار به متن اینترنت لازم دارد و اتصال برقرار نشد.';
+    if(c==='audio-capture') return 'میکروفون برای تشخیص گفتار در دسترس نیست (شاید همزمان با ضبط صدا قفل شده است). دکمه «فقط متن» را امتحان کنید.';
+    if(c==='language-not-supported') return 'زبان فارسی برای تشخیص گفتار پشتیبانی نمی‌شود.';
+    return 'خطا در تشخیص گفتار ('+c+').';
+  }
+  const V={on:false,wantT:false,wantA:false,tOk:false,aOk:false,retries:[],lang:'fa-IR',wd:null};
+  const stT=h('span',{class:'badge important',style:'display:none'}); const stA=h('span',{class:'badge important',style:'display:none'});
+  const mainBtn=h('button',{class:'btn primary big',type:'button',text:'🎙 ضبط صدا + تبدیل به متن'});
+  const onlyT=h('button',{class:'btn sm',type:'button',text:'فقط متن'}); const onlyA=h('button',{class:'btn sm',type:'button',text:'فقط صدا'});
+  function paint(){
+    mainBtn.textContent=V.on?'⏹ پایان':'🎙 ضبط صدا + تبدیل به متن'; mainBtn.classList.toggle('primary',!V.on); mainBtn.classList.toggle('danger',V.on);
+    onlyT.disabled=V.on; onlyA.disabled=V.on;
+    stT.style.display=V.wantT?'':'none'; stT.textContent=V.tOk?'📝 متن: فعال':'📝 متن: در حال اتصال…';
+    stA.style.display=V.wantA?'':'none'; stA.textContent=V.aOk?'🔴 صدا: در حال ضبط':'🔴 صدا: در حال اتصال…';
+  }
+  function startText(){
+    const r=new SR(); r.lang=V.lang; r.continuous=true; r.interimResults=true; st.sr=r;
+    const ok=()=>{ if(!V.tOk){ V.tOk=true; paint(); } };
+    r.onaudiostart=ok; r.onspeechstart=ok;
+    r.onresult=e=>{ ok(); let fin='',intr=''; for(let i=e.resultIndex;i<e.results.length;i++){ const x=e.results[i]; if(x.isFinal) fin+=x[0].transcript; else intr+=x[0].transcript; } if(fin) st.fin=(st.fin+' '+fin.trim()).trim(); st.intr=intr.trim(); setText(); };
+    r.onerror=e=>{ const c=e.error; if(c==='no-speech'||c==='aborted') return; if(c==='language-not-supported'&&V.lang!=='fa'){ V.lang='fa'; return; } textFail(srErr(c)); };
+    r.onend=()=>{ if(!V.on||!V.wantT||st.sr!==r) return; const now=Date.now(); V.retries=V.retries.filter(t=>now-t<6000); if(V.retries.length>=5){ textFail('تشخیص گفتار پیوسته قطع می‌شود؛ از میکروفون صفحه‌کلید استفاده کنید.'); return; } V.retries.push(now); try{ startText(); }catch(err){ textFail(srErr('start')); } };
+    r.start();
+  }
+  function textFail(msg){ showErr(msg); V.wantT=false; V.tOk=false; clearTimeout(V.wd); const r=st.sr; st.sr=null; try{ r&&r.abort(); }catch(e){} ta.readOnly=false; if(!V.wantA) endVoice(); else paint(); }
+  function audioFail(msg){ showErr(msg); V.wantA=false; V.aOk=false; if(!V.wantT) endVoice(); else paint(); }
+  async function startAudio(){
+    if(!navigator.mediaDevices||!window.MediaRecorder){ audioFail('ضبط صدا داخل برنامه در این مرورگر ممکن نیست؛ از «ضبط با ضبط‌کننده گوشی» استفاده کنید.'); return; }
+    try{ st.stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+    catch(e){ if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')) micBlocked=true; audioFail(micErr(e)+(V.wantT?' (تبدیل به متن ادامه دارد.)':'')); return; }
+    if(!V.on){ st.stream.getTracks().forEach(t=>t.stop()); return; }
+    const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus']; const mime=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+    st.chunks=[]; st.mr=new MediaRecorder(st.stream,mime?{mimeType:mime}:undefined);
+    st.mr.ondataavailable=e=>{ if(e.data&&e.data.size) st.chunks.push(e.data); };
+    st.mr.onstop=()=>{ const type=st.mr.mimeType||mime||'audio/webm'; const b=new Blob(st.chunks,{type}); if(b.size){ st.newAudio=b; st.newAudioMs=Date.now()-st.t0; st.newAudioType=type; st.removeAudio=false; } st.stream.getTracks().forEach(t=>t.stop()); drawAudio(); };
+    st.t0=Date.now(); st.mr.start(); V.aOk=true; paint();
+  }
+  async function startVoice(wT,wA){
+    if(V.on) return; showErr('');
+    V.on=true; V.wantT=wT&&!!SR; V.wantA=wA; V.tOk=false; V.aOk=false; V.retries=[]; V.lang='fa-IR';
+    if(wT&&!SR) showErr('تشخیص گفتار (Web Speech) در این مرورگر وجود ندارد.');
+    if(!V.wantT&&!V.wantA){ V.on=false; paint(); return; }
+    st.base=ta.value.trim(); st.fin=''; st.intr=''; st.t0=Date.now(); timer.textContent=fmtDur(0);
+    st.timer=setInterval(()=>{ timer.textContent=fmtDur(Date.now()-st.t0); },300);
+    info.textContent='در حال کار… برای پایان دکمه را بزنید.';
+    if(V.wantT){
+      ta.readOnly=true;
+      try{ startText(); }catch(e){ textFail(srErr('start')); }
+      V.wd=setTimeout(()=>{ if(V.on&&V.wantT&&!V.tOk) textFail('تشخیص گفتار شروع نشد؛ احتمالاً مرورگر اجازه نداده است. از میکروفون صفحه‌کلید استفاده کنید یا لینک را مستقیم در Chrome باز کنید.'); },7000);
+    }
+    paint();
+    if(V.wantA&&V.on){
+      if(V.wantT) await new Promise(res=>{ const t0=Date.now(); const iv=setInterval(()=>{ if(V.tOk||!V.wantT||!V.on||Date.now()-t0>2500){ clearInterval(iv); res(); } },100); });
+      if(V.on&&V.wantA) await startAudio();
+    }
+  }
+  function endVoice(){
+    if(!V.on) return; V.on=false; clearInterval(st.timer); clearTimeout(V.wd); ta.readOnly=false;
+    V.wantT=false; V.wantA=false; V.tOk=false; V.aOk=false;
+    const r=st.sr; st.sr=null; try{ r&&r.stop(); }catch(e){}
+    try{ st.mr&&st.mr.state!=='inactive'&&st.mr.stop(); }catch(e){}
+    paint();
+    setTimeout(()=>{ st.intr=''; setText(); const a=!!(st.newAudio||(!st.removeAudio&&curAudio)); const t=!!ta.value.trim(); info.textContent=(a?'✅ ویس ذخیره شد. ':'⚠️ ویس ذخیره نشد. ')+(t?'✅ متن نوشته شد؛ در صورت نیاز اصلاح کنید.':'⚠️ متنی دریافت نشد؛ تایپ یا املای صفحه‌کلید را استفاده کنید.'); },700);
+  }
+  mainBtn.onclick=()=>{ if(V.on) endVoice(); else startVoice(true,true); };
+  onlyT.onclick=()=>startVoice(true,false); onlyA.onclick=()=>startVoice(false,true);
+  paint();
+  const nativeBtn=h('button',{class:'btn',type:'button',style:'width:100%;margin-top:10px',text:'🎧 ضبط با ضبط‌کننده گوشی',onclick:()=>{ window.__audioHandler=async file=>{ if(!file) return; const b=file.slice(0,file.size,file.type||'audio/mp4'); st.newAudio=b; st.newAudioType=file.type||'audio/mp4'; st.removeAudio=false; st.newAudioMs=await audioDuration(b); drawAudio(); showErr(''); info.textContent='✅ ویس ذخیره شد. حالا برای متن، میکروفون صفحه‌کلید را بزنید و مشکل را بگویید.'; try{ ta.scrollIntoView({block:'center'}); ta.focus(); }catch(e){} }; $('#audInput').click(); }});
+  if(micBlocked) nativeBtn.classList.add('primary');
+  const blockedNote=h('div',{class:'warn'},h('b',{text:'میکروفون در این نمایش بسته است. '}),'مرورگرِ داخل Claude اجازه میکروفون را به این صفحه نمی‌دهد، پس ضبط و تبدیل زنده کار نمی‌کند. دو مرحله:',
+    h('div',{style:'margin-top:6px'},'۱) «ضبط با ضبط‌کننده گوشی» را بزنید و ویس را ضبط کنید.'),h('div',{},'۲) برای متن، روی کادر «متن توضیح» بزنید و میکروفون صفحه‌کلید گوشی را بزنید و بگویید.'));
+  const dictBtn=h('button',{class:'btn',type:'button',style:'width:100%;margin-top:8px;display:none',text:'🗣 املای متن با Claude (بدون ذخیره صدا)'});
+  dictBtn.onclick=()=>{ if(!dictation) return;
+    if(st.dictOn){ dictation.stop(); return; }
+    const base=ta.value.trim(); let acc='';
+    st.offs.forEach(o=>o()); st.offs=[
+      dictation.onPartial(({text})=>{ ta.value=(base+' '+acc+' '+text).trim(); }),
+      dictation.onFinal(({text})=>{ acc+=text; ta.value=(base+' '+acc).trim(); }),
+      dictation.onState(({state})=>{ st.dictOn=state!=='idle'; dictBtn.textContent=st.dictOn?'⏹ پایان املای متن':'🗣 املای متن با Claude (بدون ذخیره صدا)'; })];
+    dictation.start().catch(err=>{ showErr(err&&err.code==='not_granted'?'اجازه داده نشد؛ متن را تایپ کنید.':'املای Claude در این نمایش در دسترس نیست؛ از میکروفون صفحه‌کلید استفاده کنید.'); });
+  };
+  if(dictation) dictBtn.style.display='';
+  const closeAll=()=>{ try{ V.on=false; clearTimeout(V.wd); clearInterval(st.timer); const r=st.sr; st.sr=null; r&&r.abort(); st.mr&&st.mr.state!=='inactive'&&st.mr.stop(); st.stream&&st.stream.getTracks().forEach(t=>t.stop()); st.offs.forEach(o=>o()); dictation&&st.dictOn&&dictation.stop(); }catch(e){} window.__audioHandler=null; ov.remove(); };
+  const saveBtn=h('button',{class:'btn primary grow',type:'button',text:'ذخیره',onclick:async()=>{
+    if(V.on){ endVoice(); await new Promise(r=>setTimeout(r,1000)); }
+    f.elev=selE.value; f.sec=selS.value; f.text=ta.value.trim();
+    if(st.newAudio){ f.audio=st.newAudio; f.audioMs=st.newAudioMs; f.audioType=st.newAudioType; } else if(st.removeAudio){ f.audio=null; f.audioMs=0; }
+    if(isNew){ f.ts=Date.now(); findings.push(f); } else { const i=findings.findIndex(x=>x.id===f.id); findings[i]=f; }
+    const ok=await dbPut('findings',f); if(ok) toast('ذخیره شد'); P.ctx.elev=f.elev; P.ctx.sec=f.sec; saveP(); closeAll(); renderAll();
+  }});
+  const ov=h('div',{class:'overlay'},h('div',{class:'sheet'},
+    h('div',{class:'sheet-head'},h('h2',{text:isNew?'ثبت مشکل جدید':'ویرایش مورد'}),h('button',{class:'btn sm',type:'button',text:'✕',onclick:async()=>{ if(await confirmBox('بستن','تغییرات ذخیره‌نشده از بین می‌رود. بسته شود؟','بستن')) closeAll(); }})),
+    img,h('button',{class:'btn sm',type:'button',style:'margin-top:8px',text:'تعویض عکس',onclick:()=>{ $('#camInput').dataset.replace='1'; $('#camInput').click(); }}),
+    h('div',{class:'row',style:'margin-top:6px'},h('div',{class:'grow'},h('label',{class:'f',text:'آسانسور'}),selE),h('div',{class:'grow'},h('label',{class:'f',text:'محل (تعیین‌کننده جایگاه در گزارش)'}),selS)),
+    h('label',{class:'f',text:'اهمیت'}),sevBox,
+    h('label',{class:'f',text:'ویس و متن روی این عکس'}),
+    h('div',{class:'card',style:'padding:12px'},micBlocked?blockedNote:[mainBtn,h('div',{class:'row wrap',style:'margin-top:8px'},stT,stA,h('span',{class:'grow'}),onlyT,onlyA),h('div',{style:'margin-top:8px'},timer,info)],errBox,audioWrap,nativeBtn,dictBtn),
+    h('label',{class:'f',text:'متن توضیح (قابل ویرایش)'}),ta,
+    h('p',{class:'hint',text:'املای صفحه‌کلید: روی کادر بالا بزنید، میکروفون صفحه‌کلید گوشی را بزنید و حرف بزنید؛ این روش همه‌جا کار می‌کند.'}),
+    h('div',{class:'row',style:'margin-top:16px'},saveBtn,
+      !isNew?h('button',{class:'btn danger',type:'button',text:'حذف',onclick:async()=>{ if(await confirmBox('حذف مورد','این مورد با عکس و ویس حذف شود؟','حذف')){ findings=findings.filter(x=>x.id!==f.id); await dbDel('findings',f.id); closeAll(); renderAll(); toast('حذف شد'); } }}):null)));
+  ov._replacePhoto=async(file)=>{ const c=await compress(file); f.photo=c.blob; f.pw=c.w; f.ph=c.h; img.src=blobUrl(f.photo); };
+  document.body.append(ov); window.__sheet=ov;
+}
+async function handleFile(file,replace){
+  if(!file) return;
+  try{
+    if(replace&&window.__sheet&&document.body.contains(window.__sheet)){ await window.__sheet._replacePhoto(file); return; }
+    const c=await compress(file);
+    openSheet(null,{id:uid(),pid:P.id,elev:P.ctx.elev,sec:P.ctx.sec,sev:'important',text:'',photo:c.blob,pw:c.w,ph:c.h,audio:null,audioMs:0});
+  }catch(e){ toast('عکس خوانده نشد؛ دوباره تلاش کنید'); }
+}
+['camInput','galInput'].forEach(id=>{ const el=$('#'+id); el.addEventListener('change',async()=>{ const rep=el.dataset.replace==='1'; el.dataset.replace=''; const file=el.files[0]; el.value=''; await handleFile(file,rep); }); });
+$('#audInput').addEventListener('change',async e=>{ const file=e.target.files[0]; e.target.value=''; if(window.__audioHandler) await window.__audioHandler(file); });
+
+/* ---------- exports ---------- */
+async function saveFile(filename,blob){
+  let dl=null; try{ if(window.claude&&claude.use) dl=await claude.use('downloads'); }catch(e){}
+  if(dl){
+    try{ await dl.save({filename,data:blob}); toast('فایل ذخیره شد'); return; }
+    catch(err){ if(err&&err.code==='declined'){ toast('ذخیره لغو شد'); return; } if(err&&err.code==='host_unavailable'){ toast('این برنامه امکان ذخیره فایل ندارد؛ در مرورگر یا کامپیوتر باز کنید'); return; } }
+  }
+  const file=new File([blob],filename,{type:blob.type||'application/octet-stream'});
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  const btns=[{label:'ذخیره در گوشی',value:'dl',cls:'primary'},{label:'بستن',value:'x'}];
+  if(canShare) btns.unshift({label:'ارسال / اشتراک‌گذاری',value:'share',cls:'primary'});
+  const v=await dialog('فایل آماده است',h('p',{text:filename,style:'margin:0;direction:ltr;text-align:left'}),btns);
+  if(v==='share'){ try{ await navigator.share({files:[file],title:filename}); }catch(e){} }
+  else if(v==='dl'){ const u=URL.createObjectURL(blob); const a=h('a',{href:u,download:filename}); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); }
+}
+function specObj(e){ const o={}; SPEC_FIELDS.forEach(fd=>{ if(e.spec[fd.k]) o[fd.label]=e.spec[fd.k]; }); return o; }
+function textExport(){
+  return {app:'elevator-inspection',version:2,exportedAt:new Date().toISOString(),
+    project:{name:P.name,address:P.address,date:P.date,inspector:P.inspector,elevatorCount:P.elevators.length},
+    elevators:P.elevators.map(e=>({name:e.name,specs:specObj(e),sections:groupBySection(ordered(e.id)).map(g=>({section:g.sec,items:g.items.map((f,i)=>({severity:SEV[f.sev],time:fmtDateTime(f.ts),text:f.text,hasVoice:!!f.audio,voiceSeconds:f.audio?Math.round((f.audioMs||0)/1000):0}))}))}))};
+}
+async function exportJSON(full){
+  if(!full){ await saveFile('inspection-text-'+asciiDate()+'.json',new Blob([JSON.stringify(textExport(),null,2)],{type:'application/json'})); return; }
+  toast('در حال آماده‌سازی پشتیبان…');
+  const out={app:'elevator-inspection',version:2,full:true,project:P,findings:[]};
+  for(const f of findings){ out.findings.push({id:f.id,pid:f.pid,elev:f.elev,sec:f.sec,sev:f.sev,text:f.text,ts:f.ts,pw:f.pw,ph:f.ph,audioMs:f.audioMs||0,audioType:f.audioType||'',photo:await blobToB64(f.photo),audio:f.audio?await blobToB64(f.audio):null}); }
+  await saveFile('inspection-backup-'+asciiDate()+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}));
+}
+$('#restoreInput').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return;
+  try{ const d=JSON.parse(await file.text()); if(!d.full||!d.project||!Array.isArray(d.findings)) throw new Error('bad');
+    const exists=projects.find(p=>p.id===d.project.id);
+    if(!await confirmBox('بازیابی پشتیبان',exists?'این پروژه وجود دارد؛ فقط موارد جدید افزوده می‌شود.':'پروژه «'+d.project.name+'» بازیابی شود؟','بازیابی')) return;
+    if(!exists){ await dbPut('projects',d.project); projects.push(d.project); }
+    const have=new Set((await dbFindings(d.project.id)).map(f=>f.id)); let n=0;
+    for(const x of d.findings){ if(have.has(x.id)) continue; await dbPut('findings',{id:x.id,pid:d.project.id,elev:x.elev,sec:x.sec,sev:x.sev,text:x.text,ts:x.ts,pw:x.pw,ph:x.ph,audioMs:x.audioMs,audioType:x.audioType,photo:await b64ToBlob(x.photo),audio:x.audio?await b64ToBlob(x.audio):null}); n++; }
+    if(route==='home'){ renderAll(); } else if(P&&P.id===d.project.id){ findings=await dbFindings(P.id); renderAll(); }
+    toast(fa(n)+' مورد بازیابی شد');
+  }catch(err){ toast('فایل پشتیبان معتبر نیست'); }
+});
+
+async function exportPDF(progress){
+  if(!window.html2canvas||!window.jspdf){ throw new Error('کتابخانه PDF بارگیری نشد؛ اینترنت را بررسی کنید'); }
+  if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+  const host=$('#pdfHost'); host.replaceChildren(); const pages=[];
+  const runHead=P.name+(P.date?' — '+P.date:'');
+  const newPage=()=>{ const pg=h('div',{class:'pg',id:'pg'+pages.length},h('div',{class:'pg-head'},h('span',{text:'گزارش بازدید فنی آسانسور'}),h('span',{text:runHead})),h('div',{class:'pg-body'}),h('div',{class:'pg-foot'})); host.append(pg); pages.push(pg); return pg; };
+  const add=(block)=>{ let pg=pages[pages.length-1]||newPage(); let body=pg.querySelector('.pg-body'); body.append(block);
+    if(body.scrollHeight>body.clientHeight+1&&body.children.length>1){ block.remove(); pg=newPage(); pg.querySelector('.pg-body').append(block); } };
+  const kv=rows=>h('table',{class:'meta'},rows.map(([a,b])=>h('tr',{},h('td',{class:'k',text:a}),h('td',{text:b}))));
+  const c=counts();
+  newPage();
+  add(h('div',{},h('h1',{text:'گزارش بازدید فنی آسانسور'}),h('div',{style:'font-size:15px;margin-bottom:10px;color:#1f3a5f;font-weight:600',text:P.name}),
+    kv([['آدرس',P.address||'—'],['تاریخ بازدید',P.date||'—'],['بازدیدکننده',P.inspector||'—'],['تعداد آسانسور',fa(P.elevators.length)],['تعداد موارد ثبت‌شده',fa(findings.length)],['تاریخ تنظیم گزارش',fmtDate(Date.now())]]),
+    h('b',{text:'جدول خلاصه'}),
+    h('table',{class:'sum',style:'margin-top:6px'},h('tr',{},['آسانسور','کل','فوری','مهم','اصلاحی'].map(t=>h('th',{text:t}))),
+      c.map(r=>h('tr',{},h('td',{text:r.e.name}),h('td',{text:fa(r.total)}),h('td',{text:fa(r.urgent)}),h('td',{text:fa(r.important)}),h('td',{text:fa(r.minor)}))),
+      h('tr',{},h('td',{text:'جمع'}),h('td',{text:fa(findings.length)}),h('td',{text:fa(findings.filter(f=>f.sev==='urgent').length)}),h('td',{text:fa(findings.filter(f=>f.sev==='important').length)}),h('td',{text:fa(findings.filter(f=>f.sev==='minor').length)}))),
+    h('p',{style:'font-size:11.5px;color:#667085;margin-top:10px',text:'«فوری»: خطر ایمنی یا دور زدن تجهیزات حفاظتی؛ «مهم»: عدم انطباق استانداردی؛ «اصلاحی»: بهبود و نظافت. موارد هر آسانسور بر اساس محل (موتورخانه، چاه، چاهک، کابین و ...) مرتب شده است.'})));
+  const total=findings.length; let done=0;
+  for(const e of P.elevators){
+    const list=ordered(e.id); newPage();
+    add(h('div',{},h('h2',{text:e.name+' — '+fa(list.length)+' مورد'}),kv(Object.entries(specObj(e)).length?Object.entries(specObj(e)):[['مشخصات','ثبت نشده']])));
+    if(!list.length){ add(h('p',{style:'color:#667085',text:'موردی برای این آسانسور ثبت نشده است.'})); continue; }
+    let idx=0;
+    for(const g of groupBySection(list)){
+      let pend=h('h3',{text:g.sec+' ('+fa(g.items.length)+')'});
+      for(const f of g.items){
+        idx++; const url=await fitDataURL(f.photo,620,472);
+        const card=h('div',{class:'pc'},h('div',{class:'ph'},h('img',{src:url})),
+          h('div',{class:'tx'},h('div',{class:'hd'},'#'+fa(idx)+'  ',h('span',{class:'pb '+f.sev,text:SEV[f.sev]})),
+            h('div',{class:'sm',text:'محل: '+e.name+' ‹ '+f.sec+' — '+fmtDateTime(f.ts)+(f.audio?' — 🎙 ویس '+fmtDur(f.audioMs||0):'')}),
+            h('div',{class:'body',text:f.text||'(بدون توضیح)'})));
+        if(pend){ add(h('div',{},pend,card)); pend=null; } else add(card);
+        done++; progress(done,total*2,'آماده‌سازی صفحات… '+fa(done)+' از '+fa(total));
+      }
+    }
+  }
+  const imgs=[...host.querySelectorAll('img')]; await Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):0));
+  pages.forEach((pg,i)=>pg.querySelector('.pg-foot').textContent='صفحه '+fa(i+1)+' از '+fa(pages.length));
+  pages.forEach(p=>p.remove());
+  const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:'pt',format:'a4',compress:true});
+  for(let i=0;i<pages.length;i++){
+    host.replaceChildren(pages[i]); await new Promise(r=>setTimeout(r,30));
+    const id=pages[i].id;
+    const canvas=await html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,onclone:(doc)=>{ const el=doc.getElementById(id); if(el&&el.parentElement) el.parentElement.style.left='0px'; }});
+    const data=canvas.toDataURL('image/jpeg',0.86); if(i) pdf.addPage(); pdf.addImage(data,'JPEG',0,0,595.28,841.89,undefined,'FAST');
+    canvas.width=canvas.height=0; progress(total+Math.round((i+1)/pages.length*total),total*2,'ساخت PDF… صفحه '+fa(i+1)+' از '+fa(pages.length));
+  }
+  host.replaceChildren();
+  const blob=pdf.output('blob'); progress(1,1,'');
+  await saveFile('elevator-inspection-'+asciiDate()+'.pdf',blob);
+}
+
+/* ---------- init ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:'){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{ tab=b.dataset.tab; window.scrollTo(0,0); renderAll(); }));
+$('#backBtn').addEventListener('click',()=>{ route='home'; P=null; findings=[]; window.scrollTo(0,0); renderAll(); });
+$('#themeBtn').addEventListener('click',()=>{ const r=document.documentElement; const dark=matchMedia('(prefers-color-scheme: dark)').matches; const cur=r.dataset.theme||(dark?'dark':'light'); r.dataset.theme=cur==='dark'?'light':'dark'; });
+(async()=>{ db=await openDB(); if(!db) dbWarn=true; projects=await dbAll('projects'); renderAll(); })().catch(()=>{ dbWarn=true; renderAll(); });
+})();
+</script>
+</body>
+</html>
